@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Menu, LayoutGrid } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import './App.css'
 import { Sidebar } from './components/Sidebar'
 import { CalendarPage } from './pages/CalendarPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { ProjectPage } from './pages/ProjectPage'
 import { ProjectsPage } from './pages/ProjectsPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { useRoute } from './lib/router'
 import { ProjectsProvider } from './store/ProjectsContext'
 import { useProjects } from './store/projectsStore'
@@ -36,7 +37,7 @@ function Workspace() {
             <Menu size={20} />
           </button>
           <span className="mobile-title">
-            <LayoutGrid size={16} /> Project Map
+            <img className="brand-mark" src="/logo.svg" alt="" /> Project Map
           </span>
         </div>
 
@@ -46,6 +47,7 @@ function Workspace() {
             {route.page === 'projects' && <ProjectsPage />}
             {route.page === 'project' && <ProjectPage projectId={route.projectId} tab={route.tab} />}
             {route.page === 'calendar' && <CalendarPage />}
+            {route.page === 'settings' && <SettingsPage />}
           </div>
         </div>
       </main>

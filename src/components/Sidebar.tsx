@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { CalendarDays, Download, FolderKanban, LayoutDashboard, LayoutGrid, Upload } from 'lucide-react'
+import { CalendarDays, Download, FolderKanban, LayoutDashboard, Settings, Upload } from 'lucide-react'
 import { downloadBackup, lastBackupAt, readBackup } from '../lib/backup'
-import { CURRENT_USER, CURRENT_USER_ROLE } from '../lib/labels'
+import { useProfile } from '../store/profile'
 import type { Route } from '../lib/router'
 import { formatDateTime, initials, pluralize } from '../lib/utils'
 import { useProjects } from '../store/projectsStore'
@@ -21,14 +21,14 @@ export function Sidebar({ route, open, projectCount, onNavigate }: SidebarProps)
     { page: 'overview', label: 'Обзор', path: '/overview', icon: LayoutDashboard },
     { page: 'projects', label: 'Проекты', path: '/projects', icon: FolderKanban, count: projectCount },
     { page: 'calendar', label: 'Календарь', path: '/calendar', icon: CalendarDays },
+    { page: 'settings', label: 'Настройки', path: '/settings', icon: Settings },
   ] as const
+  const profile = useProfile()
 
   return (
     <aside className={`sidebar ${open ? 'is-open' : ''}`} aria-label="Навигация">
       <div className="brand">
-        <span className="brand-mark">
-          <LayoutGrid size={18} />
-        </span>
+        <img className="brand-mark" src="/logo.svg" alt="" />
         <div>
           <strong>Project Map</strong>
           <span>Карта проектов</span>
@@ -57,13 +57,13 @@ export function Sidebar({ route, open, projectCount, onNavigate }: SidebarProps)
 
       <BackupBlock />
 
-      <div className="profile">
-        <span className="avatar">{initials(CURRENT_USER)}</span>
+      <a href="#/settings" className="profile" onClick={onNavigate} title="Изменить профиль">
+        <span className="avatar">{initials(profile.name)}</span>
         <div>
-          <strong>{CURRENT_USER}</strong>
-          <span>{CURRENT_USER_ROLE}</span>
+          <strong>{profile.name}</strong>
+          {profile.role && <span>{profile.role}</span>}
         </div>
-      </div>
+      </a>
     </aside>
   )
 }

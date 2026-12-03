@@ -1,7 +1,5 @@
 import type { NodeKind, NodeShape, NodeTone, ProjectStatus, ProjectTab, StageStatus } from '../types'
 
-export const CURRENT_USER = 'Алексей Морозов'
-export const CURRENT_USER_ROLE = 'Менеджер проектов'
 
 export const KIND_LABELS: Record<NodeKind, string> = {
   start: 'Старт',

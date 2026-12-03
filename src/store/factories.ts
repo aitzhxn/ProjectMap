@@ -1,6 +1,6 @@
 import type { Edge } from '@xyflow/react'
 import { MarkerType } from '@xyflow/react'
-import { CURRENT_USER } from '../lib/labels'
+import { getProfile } from './profile'
 import { makeCode, nowIso, uid } from '../lib/utils'
 import type { MapNode, MapNodeData, NodeKind, NodeTone, Project, ProjectDocument, ProjectStatus } from '../types'
 
@@ -21,7 +21,7 @@ export function makeNodeData(title: string, kind: NodeKind, partial: Partial<Map
     progress: 0,
     startDate: '',
     dueDate: '',
-    assignee: CURRENT_USER,
+    assignee: getProfile().name,
     description: '',
     result: '',
     comments: [],
@@ -86,7 +86,7 @@ export function createProject(input: ProjectDraftInput): Project {
 
   stages.forEach((stage, index) => {
     push(makeNode(`${id}-s${index}`, X_STEP * (3 + index), Y_ROW, makeNodeData(stage.title, 'stage', {
-      assignee: CURRENT_USER,
+      assignee: getProfile().name,
       ...stage,
       comments: stage.comments ?? [],
       history: stage.history ?? [],

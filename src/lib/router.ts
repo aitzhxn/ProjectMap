@@ -6,6 +6,7 @@ export type Route =
   | { page: 'projects' }
   | { page: 'project'; projectId: string; tab: ProjectTab }
   | { page: 'calendar' }
+  | { page: 'settings' }
 
 const TABS: ProjectTab[] = ['map', 'timeline', 'documents']
 
@@ -27,6 +28,8 @@ export function parseRoute(hash: string): Route {
     }
     case 'calendar':
       return { page: 'calendar' }
+    case 'settings':
+      return { page: 'settings' }
     default:
       return { page: 'overview' }
   }

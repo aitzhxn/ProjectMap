@@ -1,6 +1,6 @@
 import type { Edge, EdgeChangeset, NodeChangeset } from '@xyflow/react'
 import { applyEdgeChanges, applyNodeChanges } from '@xyflow/system'
-import { CURRENT_USER, STAGE_STATUS_LABELS } from '../lib/labels'
+import { STAGE_STATUS_LABELS } from '../lib/labels'
 import { syncTaskProgress } from '../lib/taskProgress'
 import { nowIso, uid } from '../lib/utils'
 import type { MapLayout, MapNode, MapNodeData, NodeComment, NodeKind, Project, ProjectDocument, ProjectStatus } from '../types'
@@ -10,7 +10,8 @@ import { X_STEP, Y_ROW, makeEdge, makeNode, makeNodeData } from './factories'
 export type Action =
   | { type: 'projects/replace'; projects: Project[] }
   | { type: 'map/align'; projectId: string; layout: MapLayout }
-  | { type: 'note/add'; projectId: string; nodeId: string; text: string }
+  | { type: 'note/add'; projectId: string; nodeId: string; text: string; author: string }
+  | { type: 'profile/rename'; from: string; to: string }
   | { type: 'note/delete'; projectId: string; nodeId: string; noteId: string }
   | { type: 'project/add'; project: Project }
   | { type: 'project/delete'; projectId: string }
@@ -199,13 +200,31 @@ export function projectsReducer(state: Project[], action: Action): Project[] {
     case 'map/align':
       return withProject(state, action.projectId, (project) => alignProject({ ...project, layout: action.layout }))
 
+    case 'profile/rename':
+      // Сменили своё имя — обновляем его там, где оно стоит: ответственный и автор комментариев.
+      return state.map((project) => ({
+        ...project,
+        nodes: project.nodes.map((node) =>
+          node.data.assignee === action.from || node.data.notes.some((note) => note.author === action.from)
+            ? {
+                ...node,
+                data: {
+                  ...node.data,
+                  assignee: node.data.assignee === action.from ? action.to : node.data.assignee,
+                  notes: node.data.notes.map((note) => (note.author === action.from ? { ...note, author: action.to } : note)),
+                },
+              }
+            : node,
+        ),
+      }))
+
     case 'note/add':
       return withProject(state, action.projectId, (project) =>
         withNode(project, action.nodeId, (node) => ({
           ...node,
           data: {
             ...node.data,
-            notes: [...node.data.notes, { id: uid('n'), text: action.text, author: CURRENT_USER, createdAt: nowIso() }],
+            notes: [...node.data.notes, { id: uid('n'), text: action.text, author: action.author, createdAt: nowIso() }],
             history: [{ id: uid('h'), text: `Комментарий: ${clip(action.text)}`, at: nowIso() }, ...node.data.history].slice(0, 60),
           },
         })),

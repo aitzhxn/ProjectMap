@@ -52,10 +52,10 @@
 .brand strong { display: block; font-size: 15px; letter-spacing: -0.01em; }
 .brand span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .brand-mark {
-  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: #fff;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-  box-shadow: 0 8px 18px -8px rgba(109, 40, 217, 0.7);
+  width: 38px; height: 38px; flex: 0 0 38px; display: block;
+  filter: drop-shadow(0 6px 10px rgba(183, 136, 58, 0.35));
 }
+.mobile-title .brand-mark { width: 22px; height: 22px; flex-basis: 22px; filter: none; }
 
 .nav { display: flex; flex-direction: column; gap: 4px; }
 .nav-item {
@@ -80,8 +80,11 @@
 .backup-actions .btn { justify-content: center; gap: 6px; }
 .backup-note { font-size: 12px; color: var(--muted); padding: 0 4px; }
 
-.profile { display: flex; align-items: center; gap: 10px; padding: 12px 8px 4px; border-top: 1px solid var(--border);
+.profile {
+  display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-top: 1px solid var(--border);
+  color: inherit; text-decoration: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); transition: background 200ms var(--ease);
 }
+.profile:hover { background: var(--surface-muted); }
 .profile div { display: flex; flex-direction: column; min-width: 0; }
 .profile strong { font-size: 13px; }
 .profile span { font-size: 12px; color: var(--muted); }
@@ -942,3 +945,18 @@ textarea.input.todo-editor-body { min-height: min(50vh, 420px); resize: vertical
 /* У параллелограмма вход и выход теперь сверху и снизу — они и так на контуре; сдвигаем только боковую точку. */
 .node-wrap.is-vertical .map-node.kind-data .react-flow__handle-right { right: 6.5%; }
 .align-switch button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* ───────── Настройки ───────── */
+.settings-card {
+  max-width: 640px; padding: 22px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(20, 24, 40, 0.04);
+}
+.settings-card + .settings-card { margin-top: 18px; }
+.settings-card h2 { margin: 0 0 4px; font-size: 17px; }
+.settings-card > p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+.profile-preview { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 14px; border-radius: 14px; background: var(--surface-muted); }
+.profile-preview .avatar { width: 48px; height: 48px; flex-basis: 48px; font-size: 16px; }
+.profile-preview strong { display: block; font-size: 15px; }
+.profile-preview > div span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.settings-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.settings-foot .field-hint { max-width: 380px; }

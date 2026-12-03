@@ -4,6 +4,7 @@ import { Handle, Position, useUpdateNodeInternals, type NodeProps } from '@xyflo
 import { ChevronDown, Maximize2, MessageSquare, Minus, Plus, Send, X } from 'lucide-react'
 import { KIND_LABELS, TONE_COLORS } from '../lib/labels'
 import { formatDateTime, formatDay, initials, uid } from '../lib/utils'
+import { useProfile } from '../store/profile'
 import { useProjects } from '../store/projectsStore'
 import { Avatar, ProgressBar, StatusBadge } from '../ui/primitives'
 import { Modal } from '../ui/Modal'
@@ -230,6 +231,7 @@ type NotesProps = { nodeId: string; notes: NodeNote[]; open: boolean; setOpen: (
 function NodeNotes({ nodeId, notes, open, setOpen }: NotesProps) {
   const projectId = useContext(MapProjectContext)
   const { dispatch } = useProjects()
+  const profile = useProfile()
   const [draft, setDraft] = useState('')
   const inputRef = useAutoGrow(draft)
   const focusInput = useRef(false)
@@ -252,7 +254,7 @@ function NodeNotes({ nodeId, notes, open, setOpen }: NotesProps) {
   const send = () => {
     const text = draft.trim()
     if (!text) return
-    dispatch({ type: 'note/add', projectId, nodeId, text })
+    dispatch({ type: 'note/add', projectId, nodeId, text, author: profile.name })
     setDraft('')
   }
 
