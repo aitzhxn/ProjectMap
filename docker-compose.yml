@@ -1,0 +1,9 @@
+services:
+  project-map:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # Порт на компьютере можно поменять: PORT=3000 docker compose up --build -d
+      - "${PORT:-8080}:80"
+    restart: unless-stopped

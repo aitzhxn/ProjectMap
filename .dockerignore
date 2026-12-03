@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.gitignore
+.claude
+.DS_Store
+*.log
+*.tsbuildinfo
+.env
