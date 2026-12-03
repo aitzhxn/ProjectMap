@@ -202,7 +202,8 @@ function MapCanvas({ project }: { project: Project }) {
     setExporting(true)
     try {
       const dataUrl = await toPng(viewport, {
-        backgroundColor: '#ffffff',
+        // Фон картинки — как у карты в текущей теме.
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#ffffff',
         width,
         height,
         pixelRatio: 2,
@@ -418,7 +419,7 @@ function MapCanvas({ project }: { project: Project }) {
           maxZoom={1.8}
           proOptions={{ hideAttribution: true }}
         >
-          <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="#d9d4ea" />
+          <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="var(--map-dot)" />
         </ReactFlow>
         </MapLayoutContext.Provider>
         </MapProjectContext.Provider>
