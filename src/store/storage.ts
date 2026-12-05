@@ -69,6 +69,7 @@ function normalizeProject(raw: RawProject): Project {
     edges: Array.isArray(raw.edges) ? raw.edges : [],
     documents: Array.isArray(raw.documents) ? raw.documents : [],
     layout: raw.layout === 'vertical' ? 'vertical' : 'horizontal',
+    cover: typeof raw.cover === 'string' && raw.cover.startsWith('data:image/') ? raw.cover : undefined,
   }
 }
 

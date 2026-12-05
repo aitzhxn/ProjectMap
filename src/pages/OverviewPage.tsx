@@ -7,6 +7,7 @@ import { collectComments, upcomingDeadlines } from '../lib/selectors'
 import { STAGE_STATUS_LABELS, PROJECT_STATUS_LABELS, isWorkKind } from '../lib/labels'
 import { formatDay, isOverdue, pluralize, projectProgress, todayIso } from '../lib/utils'
 import { EmptyState, ProgressBar, ProjectStatusBadge } from '../ui/primitives'
+import { ProjectTile } from '../ui/ProjectTile'
 
 export function OverviewPage() {
   const { projects } = useProjects()
@@ -61,7 +62,7 @@ export function OverviewPage() {
                 return (
                   <a key={project.id} className="project-card" href={`#${projectPath(project.id)}`}>
                     <div className="project-card-head">
-                      <span className="code-tile" style={{ background: `var(--tone-${project.tone})` }}>{project.code}</span>
+                      <ProjectTile project={project} />
                       <ProjectStatusBadge status={project.status} />
                     </div>
                     <h3>{project.name}</h3>

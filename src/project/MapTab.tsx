@@ -16,7 +16,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { toPng } from 'html-to-image'
-import { AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronDown, Download, Hand, History, Shapes, Maximize2, MousePointer2, Plus, Printer, Search, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
+import { AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronDown, Download, History, Shapes, Maximize2, Plus, Printer, Search, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
 import { ConfirmDialog, PromptModal } from '../ui/Modal'
 import { EmptyState } from '../ui/primitives'
 import { useToast } from '../ui/Toast'
@@ -43,7 +43,6 @@ const DEFAULT_EDGE_OPTIONS = {
 }
 
 type ConfirmTarget = { kind: 'node' | 'edge'; id: string; title: string }
-type Mode = 'select' | 'pan'
 
 const ADD_TEXT: Partial<Record<NodeKind, { title: string; label: string; placeholder: string }>> = {
   terminator: { title: 'Новый терминатор', label: 'Текст', placeholder: 'Например, Отмена или Передача заказчику' },
@@ -77,7 +76,6 @@ function MapCanvas({ project }: { project: Project }) {
   const { showToast } = useToast()
   const canvasRef = useRef<HTMLDivElement>(null)
 
-  const [mode, setMode] = useState<Mode>('select')
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -243,14 +241,6 @@ function MapCanvas({ project }: { project: Project }) {
     <div className="map-layout">
       <div className="map-canvas" ref={canvasRef}>
         <div className="map-toolbar" role="toolbar" aria-label="Инструменты карты">
-          <div className="segmented" role="group" aria-label="Режим работы с картой">
-            <button type="button" className={mode === 'select' ? 'is-active' : ''} aria-pressed={mode === 'select'} onClick={() => setMode('select')} title="Режим выбора: рамка и выделение узлов">
-              <MousePointer2 size={15} /> Выбор
-            </button>
-            <button type="button" className={mode === 'pan' ? 'is-active' : ''} aria-pressed={mode === 'pan'} onClick={() => setMode('pan')} title="Режим перемещения по карте">
-              <Hand size={15} /> Рука
-            </button>
-          </div>
           <div className="toolbar-group">
             <button type="button" className="btn btn-ghost" onClick={() => setAddKind('stage')} title={`${SYMBOLS.stage.symbol}: ${SYMBOLS.stage.hint}`}>
               <Plus size={15} /> Этап
@@ -306,7 +296,7 @@ function MapCanvas({ project }: { project: Project }) {
                 className={layout === 'horizontal' ? 'is-active' : ''}
                 aria-pressed={layout === 'horizontal'}
                 onClick={() => alignMap('horizontal')}
-                title="Выровнять по горизонтали: поток слева направо, ветки решений — вниз"
+                title="Выровнять по горизонтали: поток слева направо, ветка «Нет» у решений — вверх"
               >
                 <AlignHorizontalDistributeCenter size={15} /> По горизонтали
               </button>
@@ -408,8 +398,10 @@ function MapCanvas({ project }: { project: Project }) {
           onNodeClick={onNodeClick}
           onEdgeClick={onEdgeClick}
           onPaneClick={onPaneClick}
-          selectionOnDrag={mode === 'select'}
-          panOnDrag={mode === 'pan' ? true : [1, 2]}
+          /* Левая кнопка на пустом месте двигает карту; рамка выделения — с зажатым Shift. */
+          panOnDrag
+          selectionOnDrag={false}
+          selectionKeyCode="Shift"
           panOnScroll
           zoomOnDoubleClick={false}
           deleteKeyCode={null}
@@ -426,7 +418,16 @@ function MapCanvas({ project }: { project: Project }) {
 
         {isEmpty && (
           <div className="map-empty">
-            <EmptyState icon={<Plus size={22} />} title="На карте пока пусто" text="Добавьте этап кнопкой «Этап» в верхней панели." />
+            <EmptyState
+              icon={<Plus size={22} />}
+              title="На карте пока пусто"
+              text="Добавьте первый этап кнопкой ниже или «Этап» в верхней панели."
+              action={
+                <button type="button" className="btn btn-primary" onClick={() => setAddKind('stage')}>
+                  <Plus size={15} /> Добавить этап
+                </button>
+              }
+            />
           </div>
         )}
       </div>

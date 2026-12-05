@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, FolderX, Trash2 } from 'lucide-react'
-import { PROJECT_STATUS_LABELS, PROJECT_STATUS_OPTIONS, PROJECT_TABS, TONE_COLORS } from '../lib/labels'
+import { ArrowLeft, FolderX, Settings, Trash2 } from 'lucide-react'
+import { PROJECT_STATUS_LABELS, PROJECT_STATUS_OPTIONS, PROJECT_TABS } from '../lib/labels'
 import { navigate, projectPath } from '../lib/router'
 import { projectProgress } from '../lib/utils'
 import { useProject, useProjects } from '../store/projectsStore'
@@ -9,7 +9,9 @@ import { EmptyState, ProgressBar, ProjectStatusBadge, SelectField } from '../ui/
 import { useToast } from '../ui/Toast'
 import { DocumentsTab } from '../project/DocumentsTab'
 import { MapTab } from '../project/MapTab'
+import { ProjectSettingsModal } from '../project/ProjectSettingsModal'
 import { TimelineTab } from '../project/TimelineTab'
+import { ProjectTile } from '../ui/ProjectTile'
 import type { ProjectStatus, ProjectTab } from '../types'
 
 type Props = { projectId: string; tab: ProjectTab }
@@ -19,6 +21,7 @@ export function ProjectPage({ projectId, tab }: Props) {
   const { dispatch } = useProjects()
   const { showToast } = useToast()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [settings, setSettings] = useState(false)
 
   if (!project) {
     return (
@@ -47,7 +50,7 @@ export function ProjectPage({ projectId, tab }: Props) {
           <button className="icon-btn" onClick={() => navigate('/projects')} aria-label="К списку проектов">
             <ArrowLeft size={18} />
           </button>
-          <span className="code-tile" style={{ background: TONE_COLORS[project.tone] }}>{project.code}</span>
+          <ProjectTile project={project} />
           <div>
             <h1>{project.name}</h1>
             <div className="project-meta">
@@ -72,6 +75,9 @@ export function ProjectPage({ projectId, tab }: Props) {
               }}
             />
           </div>
+          <button className="icon-btn" onClick={() => setSettings(true)} aria-label="Настройки проекта" title="Настройки проекта">
+            <Settings size={18} />
+          </button>
           <button className="icon-btn danger-hover" onClick={() => setConfirmDelete(true)} aria-label="Удалить проект">
             <Trash2 size={18} />
           </button>
@@ -97,6 +103,8 @@ export function ProjectPage({ projectId, tab }: Props) {
         {tab === 'timeline' && <TimelineTab project={project} />}
         {tab === 'documents' && <DocumentsTab project={project} />}
       </div>
+
+      {settings && <ProjectSettingsModal project={project} onClose={() => setSettings(false)} />}
 
       {confirmDelete && (
         <ConfirmDialog

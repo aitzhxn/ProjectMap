@@ -123,6 +123,18 @@ export function createProject(input: ProjectDraftInput): Project {
   }
 }
 
+/** Новый проект без шаблонных узлов: карта пустая, узлы пользователь добавляет сам. */
 export function createBlankProject(name: string): Project {
-  return createProject({ name, statusTitle: 'Черновик' })
+  const id = uid('project')
+  return {
+    id,
+    name,
+    code: makeCode(name),
+    tone: 'violet',
+    status: 'active',
+    createdAt: nowIso(),
+    nodes: [],
+    edges: [],
+    documents: [],
+  }
 }

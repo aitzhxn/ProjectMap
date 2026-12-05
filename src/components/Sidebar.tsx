@@ -28,7 +28,7 @@ export function Sidebar({ route, open, projectCount, onNavigate }: SidebarProps)
   return (
     <aside className={`sidebar ${open ? 'is-open' : ''}`} aria-label="Навигация">
       <div className="brand">
-        <img className="brand-mark" src="/logo.svg" alt="" />
+        <img className="brand-mark" src="/logo.png" alt="" />
         <div>
           <strong>Project Map</strong>
           <span>Карта проектов</span>

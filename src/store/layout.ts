@@ -12,7 +12,7 @@ const SIDE_KINDS: NodeKind[] = ['checkpoint', 'comment']
 
 // Размеры по умолчанию — пока узел ещё не измерен на экране.
 const DEFAULT_SIZE: Partial<Record<NodeKind, [number, number]>> = {
-  start: [90, 34], end: [90, 34], terminator: [110, 34], connector: [56, 56],
+  start: [90, 34], end: [90, 34], terminator: [110, 34], connector: [104, 104],
   decision: [210, 130], data: [220, 76], preparation: [220, 76],
   stage: [230, 150], subprocess: [230, 150], project: [240, 110], status: [210, 80],
   checkpoint: [210, 50], comment: [210, 50],
@@ -56,15 +56,18 @@ export function alignProject(project: Project): Project {
       if (!target || placed.has(target.id)) continue
       const size = nodeSize(target)
       const branch = edge.sourceHandle === 'b'
-      // По горизонтали поток идёт вправо, ветка — вниз; по вертикали наоборот: поток вниз, ветка — вправо.
-      const down = vertical ? !branch : branch
+      // По горизонтали поток идёт вправо, ветка «Нет» — вверх; по вертикали поток вниз, ветка — вправо.
+      const down = vertical && !branch
+      const up = !vertical && branch
       const rect: Rect = down
         ? { x: me.x + (me.w - size.w) / 2, y: me.y + me.h / 2 + GAP_Y + size.h / 2, ...size }
-        : { x: me.x + me.w + GAP_X, y: me.y, ...size }
+        : up
+          ? { x: me.x + (me.w - size.w) / 2, y: me.y - me.h / 2 - GAP_Y - size.h / 2, ...size }
+          : { x: me.x + me.w + GAP_X, y: me.y, ...size }
       // Ветка не должна наезжать на уже расставленные узлы: отодвигаем её дальше от потока.
       if (branch) {
         while (!free(rect)) {
-          if (down) rect.y += 40
+          if (up) rect.y -= 40
           else rect.x += 40
         }
       }

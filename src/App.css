@@ -224,7 +224,9 @@
 .project-card.has-actions { padding: 0; }
 .project-card-link { display: block; padding: 16px; color: inherit; text-decoration: none; }
 .project-card .card-delete { position: absolute; top: 12px; right: 12px; opacity: 0; transition: opacity 200ms var(--ease); }
-.project-card:hover .card-delete, .project-card .card-delete:focus-visible { opacity: 1; }
+.project-card .card-edit { position: absolute; top: 12px; right: 46px; opacity: 0; transition: opacity 200ms var(--ease); }
+.project-card:hover .card-delete, .project-card .card-delete:focus-visible,
+.project-card:hover .card-edit, .project-card .card-edit:focus-visible { opacity: 1; }
 .progress-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .progress-line span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; width: 34px; text-align: right; }
 
@@ -232,6 +234,45 @@
   width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 11px; color: #fff;
   font-size: 13px; font-weight: 800; letter-spacing: 0.02em; background: var(--tone-violet);
 }
+/* Фото проекта вместо кода: картинка заполняет плитку. */
+.code-tile.has-cover { padding: 0; overflow: hidden; background: var(--surface-muted); }
+.code-tile.has-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.code-tile.is-large { width: 72px; height: 72px; flex-basis: 72px; border-radius: 18px; font-size: 22px; }
+
+/* Настройки проекта */
+.project-settings-preview { display: flex; align-items: center; gap: 16px; }
+.project-settings-photo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.project-settings-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tone-swatches { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+.tone-swatch {
+  width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  box-shadow: inset 0 0 0 2px var(--surface); transition: transform 160ms var(--ease);
+}
+.tone-swatch:hover { transform: scale(1.08); }
+.tone-swatch.is-on { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Редактор кадра фото */
+.cover-editor {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface-muted);
+}
+.cover-editor-body { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.cover-frame {
+  position: relative; overflow: hidden; border-radius: 14px; background: #ffffff; cursor: grab; touch-action: none;
+  user-select: none; flex: 0 0 auto; box-shadow: inset 0 0 0 1px var(--border);
+}
+.cover-frame.is-dragging { cursor: grabbing; }
+.cover-frame img, .cover-editor-thumb img { position: absolute; max-width: none; pointer-events: none; }
+.cover-editor-side { display: flex; flex-direction: column; gap: 6px; }
+.cover-editor-thumb {
+  position: relative; overflow: hidden; width: 120px; height: 120px; border-radius: 18px; background: #ffffff;
+}
+.cover-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cover-modes .btn.is-active { background: var(--surface); border-color: var(--border-accent); color: var(--accent-text); }
+.cover-zoom { display: flex; flex-direction: column; gap: 6px; }
+.cover-zoom input[type='range'] { width: 100%; accent-color: var(--accent); }
+.cover-hint { margin: 0; font-size: 12px; line-height: 1.4; }
+.cover-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .progress { height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; flex: 1; min-width: 60px; }
 .progress span { display: block; height: 100%; border-radius: inherit; transition: width 600ms var(--ease); }
@@ -693,7 +734,7 @@ textarea.input { height: auto; padding: 10px 12px; line-height: 1.45; resize: ve
   .details-panel { width: 100%; flex: none; }
   .toast-stack { left: 12px; right: 12px; bottom: 12px; }
   .toast { max-width: none; }
-  .project-card .card-delete { opacity: 1; }
+  .project-card .card-delete, .project-card .card-edit { opacity: 1; }
   .task-item .icon-btn { opacity: 1; }
 }
 
@@ -769,12 +810,16 @@ textarea.input { height: auto; padding: 10px 12px; line-height: 1.45; resize: ve
 
 /* ───────── Задачи на карточке ───────── */
 .node-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.node-todos { display: flex; flex-direction: column; gap: 6px; cursor: default; text-align: left; }
-.node-todos.is-inside { margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--border); }
-.node-todos.is-outside {
-  /* Под фигурой, но вне её размеров: узел меряется по фигуре, и стрелки идут ровно в её центр. */
-  position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 2;
-  width: 230px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+.node-todos { cursor: default; text-align: left; }
+/* Блок под карточкой: вне её размеров, поэтому узел меряется по самой карточке и стрелки идут в её центр. */
+.node-below {
+  position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0; z-index: 2;
+  width: 300px; display: flex; flex-direction: column; gap: 10px; cursor: default; text-align: left;
+}
+/* Каждая панель — отдельная карточка: задачи и комментарии не смешиваются. */
+.node-panel {
+  display: flex; flex-direction: column; gap: 6px; padding: 9px 11px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   box-shadow: 0 8px 20px -14px rgba(20, 24, 40, 0.4); animation: pop 220ms var(--ease) both;
 }
 .todo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
@@ -847,9 +892,7 @@ textarea.input.todo-editor-body { min-height: min(50vh, 420px); resize: vertical
 .map-node.kind-status, .map-node.kind-checkpoint { min-width: 210px; }
 
 /* Пока задачи раскрыты, карточка шире — удобнее писать длинные заметки. */
-.map-node:has(.node-todos.is-open) { width: 320px; transition: width 260ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease); }
-.node-todos.is-outside.is-open { width: 320px; }
-.react-flow__node:has(.node-todos.is-open) { z-index: 1000 !important; }
+.react-flow__node:has(.node-below .is-open) { z-index: 1000 !important; }
 
 
 /* Выгрузка истории карточки */
@@ -870,12 +913,17 @@ textarea.input.todo-editor-body { min-height: min(50vh, 420px); resize: vertical
 .map-node.kind-subprocess.is-selected::before, .map-node.kind-subprocess.is-selected::after { border-color: color-mix(in srgb, var(--tone) 60%, var(--mix-base)); }
 
 /* Соединитель: круг с меткой. */
+/* Соединитель — строго круг фиксированного диаметра (ширина = высота); длинный текст обрезается внутри круга. */
 .map-node.kind-connector {
-  width: 56px; height: 56px; display: grid; place-items: center; padding: 6px; border-radius: 50%;
+  box-sizing: border-box; display: grid; place-items: center; width: 104px; height: 104px; aspect-ratio: 1; padding: 14px; border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, var(--tone) 60%, var(--mix-base)); background: var(--surface);
 }
 .map-node.kind-connector.is-selected { border-color: var(--tone); }
-.node-connector strong { font-size: 15px; font-weight: 750; color: var(--text); text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.node-connector { width: 100%; min-width: 0; max-height: 100%; overflow: hidden; }
+.node-connector strong {
+  font-size: 12.5px; font-weight: 700; color: var(--text); text-align: center; line-height: 1.22; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
 
 /* Комментарий: открытая скобка и курсив, без карточки. */
 .map-node.kind-comment {
@@ -964,10 +1012,15 @@ textarea.input.todo-editor-body { min-height: min(50vh, 420px); resize: vertical
 }
 .edge-flag.is-selected { border-color: var(--accent); color: var(--accent); }
 /* У ромба снизу выходит ветка «Нет» — блок задач сдвинут вправо, чтобы не закрывать её. */
-.map-node.kind-decision + .node-todos.is-outside, .node-wrap:has(.kind-decision) > .node-todos.is-outside { left: calc(50% + 18px); translate: 0 0; }
+/* У ромба блок задач и комментариев — по центру ПОД ним: ветка «Нет» выходит сверху, «Да» — справа.
+   Ширина 160px: панель не заходит на соседний этап (он в 195px от центра ромба). */
+.node-wrap:not(.is-vertical) > .map-node.kind-decision + .node-below,
+.node-wrap:not(.is-vertical):has(.kind-decision) > .node-below {
+  top: calc(100% + 10px); bottom: auto; left: 50%; translate: -50% 0; width: 160px;
+}
 
-/* ───────── Комментарии на карточке (отдельно от задач) ───────── */
-.node-notes { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+/* ───────── Комментарии под карточкой (отдельная панель от задач) ───────── */
+.node-notes { gap: 6px; }
 .node-notes .todo-label svg { color: var(--muted); }
 .note-preview {
   border: 0; background: none; padding: 0; text-align: left; font: inherit; cursor: pointer;
@@ -999,8 +1052,8 @@ textarea.input.todo-editor-body { min-height: min(50vh, 420px); resize: vertical
 
 /* ───────── Вертикальная схема ───────── */
 /* Блок задач фигур — справа от фигуры, чтобы не стоять на линии потока; у ромба вправо уходит ветка, поэтому слева. */
-.node-wrap.is-vertical > .node-todos.is-outside { top: 50%; left: calc(100% + 14px); translate: 0 -50%; }
-.node-wrap.is-vertical > .map-node.kind-decision + .node-todos.is-outside { left: auto; right: calc(100% + 14px); translate: 0 -50%; }
+.node-wrap.is-vertical > .node-below { top: 50%; left: calc(100% + 14px); translate: 0 -50%; }
+.node-wrap.is-vertical > .map-node.kind-decision + .node-below { left: auto; right: calc(100% + 14px); translate: 0 -50%; }
 /* У параллелограмма вход и выход теперь сверху и снизу — они и так на контуре; сдвигаем только боковую точку. */
 .node-wrap.is-vertical .map-node.kind-data .react-flow__handle-right { right: 6.5%; }
 .align-switch button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

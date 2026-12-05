@@ -37,7 +37,7 @@ function Workspace() {
             <Menu size={20} />
           </button>
           <span className="mobile-title">
-            <img className="brand-mark" src="/logo.svg" alt="" /> Project Map
+            <img className="brand-mark" src="/logo.png" alt="" /> Project Map
           </span>
         </div>
 

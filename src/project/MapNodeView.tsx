@@ -11,8 +11,6 @@ import { Modal } from '../ui/Modal'
 import type { MapLayout, MapNode, NodeComment, NodeNote } from '../types'
 
 const MAX_PREVIEW = 3
-/** Карточки-прямоугольники держат задачи внутри себя; у фигур (старт, финиш, ромб, данные) — блок под фигурой. */
-const BOXY = new Set(['stage', 'subprocess', 'project', 'status', 'checkpoint'])
 /** Контуры фигур ГОСТ в координатах 0–100 (растягиваются по размеру узла). */
 const FIGURES: Partial<Record<string, string>> = {
   decision: '50,1 99,50 50,99 1,50',
@@ -31,12 +29,13 @@ export const MapLayoutContext = createContext<MapLayout>('horizontal')
 export function MapNodeView({ id, data, selected }: NodeProps<MapNode>) {
   const style = { '--tone': TONE_COLORS[data.tone] } as CSSProperties
   const classes = ['map-node', `kind-${data.kind}`, `shape-${data.shape}`, FIGURES[data.kind] ? 'is-figure' : '', selected ? 'is-selected' : ''].join(' ')
-  const inside = BOXY.has(data.kind)
   const vertical = useContext(MapLayoutContext) === 'vertical'
+  const isDecision = data.kind === 'decision'
   // Точки подключения сменили сторону — просим xyflow перемерить их, иначе стрелки идут к старым местам.
   const updateInternals = useUpdateNodeInternals()
   useEffect(() => updateInternals(id), [vertical, id, updateInternals])
-  const todos = <NodeTodos nodeId={id} comments={data.comments} notes={data.notes} inside={inside} />
+  // Клики и выделение текста в блоках под карточкой не должны выделять или тащить узел.
+  const stop = (event: MouseEvent) => event.stopPropagation()
 
   return (
     <div className={`node-wrap ${vertical ? 'is-vertical' : ''}`} style={style}>
@@ -45,9 +44,10 @@ export function MapNodeView({ id, data, selected }: NodeProps<MapNode>) {
         {/* Вертикальная схема поворачивает точки: вход сверху, выход снизу, ветка «Нет» — вправо. */}
         <Handle type="target" position={vertical ? Position.Top : Position.Left} className="node-port" />
         <Handle type="source" position={vertical ? Position.Bottom : Position.Right} className="node-port" />
-        <Handle type="target" id="t" position={vertical ? Position.Left : Position.Top} className="node-port is-extra" />
-        {(data.kind === 'decision' || data.kind === 'comment') && (
-          <Handle type="source" id="b" position={vertical ? Position.Right : Position.Bottom} className="node-port is-extra" />
+        {/* У ромба ветка «Нет» выходит сверху, поэтому вход сверху переносим вниз: блок задач стоит под ромбом. */}
+        <Handle type="target" id="t" position={vertical ? Position.Left : isDecision ? Position.Bottom : Position.Top} className="node-port is-extra" />
+        {(isDecision || data.kind === 'comment') && (
+          <Handle type="source" id="b" position={vertical ? Position.Right : isDecision ? Position.Top : Position.Bottom} className="node-port is-extra" />
         )}
         {data.kind === 'start' || data.kind === 'end' || data.kind === 'terminator' ? (
           <div className="node-pill">{data.title}</div>
@@ -75,13 +75,11 @@ export function MapNodeView({ id, data, selected }: NodeProps<MapNode>) {
             <span className="node-kicker">Веха</span>
             <strong>{data.title}</strong>
             {data.dueDate && <small>до {formatDay(data.dueDate)}</small>}
-            {todos}
           </div>
         ) : data.kind === 'status' ? (
           <div className="node-status">
             <span className="node-kicker">Статус</span>
             <strong>{data.title}</strong>
-            {todos}
           </div>
         ) : data.kind === 'project' ? (
           <div className="node-project">
@@ -91,7 +89,6 @@ export function MapNodeView({ id, data, selected }: NodeProps<MapNode>) {
               <ProgressBar value={data.progress} tone={data.tone} label="Прогресс проекта" />
               <span>{data.progress}%</span>
             </div>
-            {todos}
           </div>
         ) : (
           <div className="node-stage">
@@ -116,32 +113,33 @@ export function MapNodeView({ id, data, selected }: NodeProps<MapNode>) {
             <div className="node-foot">
               {data.assignee ? <Avatar name={data.assignee} small /> : <span />}
             </div>
-            {todos}
           </div>
         )}
       </div>
 
-      {!inside && !NO_TODOS.has(data.kind) && (selected || data.comments.length > 0 || data.notes.length > 0) && todos}
+      {/* Задачи и комментарии — под карточкой, отдельными панелями; сама карточка остаётся компактной. */}
+      {!NO_TODOS.has(data.kind) && (selected || data.comments.length > 0 || data.notes.length > 0) && (
+        <div className="node-below nodrag nopan nowheel" onClick={stop} onDoubleClick={stop}>
+          <NodeTodos nodeId={id} comments={data.comments} />
+          <NodeNotes nodeId={id} notes={data.notes} />
+        </div>
+      )}
     </div>
   )
 }
 
-type TodosProps = { nodeId: string; comments: NodeComment[]; notes: NodeNote[]; inside: boolean }
+type TodosProps = { nodeId: string; comments: NodeComment[] }
 
 /** Задачи карточки: «+» добавляет новую и раскрывает список, «−» сворачивает. */
-function NodeTodos({ nodeId, comments, notes, inside }: TodosProps) {
+function NodeTodos({ nodeId, comments }: TodosProps) {
   const projectId = useContext(MapProjectContext)
   const { dispatch } = useProjects()
   const [open, setOpen] = useState(false)
-  const [notesOpen, setNotesOpen] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
 
   const filled = comments.filter((comment) => comment.text.trim() || comment.body?.trim())
   const done = filled.filter((comment) => comment.done).length
   const pending = comments.filter((comment) => !comment.done && (comment.text.trim() || comment.body?.trim()))
-
-  // Клики и выделение текста внутри блока не должны выделять или тащить узел.
-  const stop = (event: MouseEvent) => event.stopPropagation()
 
   const addTodo = () => {
     // Брошенные пустые задачи убираем, чтобы не копились.
@@ -155,7 +153,7 @@ function NodeTodos({ nodeId, comments, notes, inside }: TodosProps) {
   }
 
   return (
-    <div className={`node-todos nodrag nopan nowheel ${inside ? 'is-inside' : 'is-outside'} ${open || notesOpen ? 'is-open' : ''}`} onClick={stop} onDoubleClick={stop}>
+    <div className={`node-panel node-todos ${open ? 'is-open' : ''}`}>
       <div className="todo-bar">
         {/* Надпись разворачивает список: иначе выполненные задачи, скрытые в свёрнутом виде, было бы не открыть. */}
         <button
@@ -220,18 +218,18 @@ function NodeTodos({ nodeId, comments, notes, inside }: TodosProps) {
         )
       )}
 
-      <NodeNotes nodeId={nodeId} notes={notes} open={notesOpen} setOpen={setNotesOpen} />
     </div>
   )
 }
 
-type NotesProps = { nodeId: string; notes: NodeNote[]; open: boolean; setOpen: (open: boolean) => void }
+type NotesProps = { nodeId: string; notes: NodeNote[] }
 
 /** Комментарии карточки — обсуждение без галочек; на прогресс не влияют. */
-function NodeNotes({ nodeId, notes, open, setOpen }: NotesProps) {
+function NodeNotes({ nodeId, notes }: NotesProps) {
   const projectId = useContext(MapProjectContext)
   const { dispatch } = useProjects()
   const profile = useProfile()
+  const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const inputRef = useAutoGrow(draft)
   const focusInput = useRef(false)
@@ -271,7 +269,7 @@ function NodeNotes({ nodeId, notes, open, setOpen }: NotesProps) {
   const last = notes[notes.length - 1]
 
   return (
-    <div className="node-notes">
+    <div className={`node-panel node-notes ${open ? 'is-open' : ''}`}>
       <div className="todo-bar">
         <button
           type="button"

@@ -84,4 +84,6 @@ export type Project = {
   edges: Edge[]
   documents: ProjectDocument[]
   layout?: MapLayout
+  /** Фото проекта: сжатое изображение (data URL). Если его нет, показывается плитка с кодом. */
+  cover?: string
 }

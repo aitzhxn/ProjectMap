@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { FolderKanban, Plus, Search, Trash2 } from 'lucide-react'
+import { FolderKanban, Plus, Search, Settings, Trash2 } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
+import { ProjectSettingsModal } from '../project/ProjectSettingsModal'
 import { ConfirmDialog, PromptModal } from '../ui/Modal'
+import { ProjectTile } from '../ui/ProjectTile'
 import { EmptyState, ProgressBar, ProjectStatusBadge } from '../ui/primitives'
 import { useToast } from '../ui/Toast'
 import { useProjects } from '../store/projectsStore'
@@ -18,6 +20,7 @@ export function ProjectsPage() {
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
   const [toDelete, setToDelete] = useState<Project | null>(null)
+  const [editing, setEditing] = useState<Project | null>(null)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -56,7 +59,7 @@ export function ProjectsPage() {
               <article key={project.id} className="project-card has-actions">
                 <a className="project-card-link" href={`#${projectPath(project.id)}`} aria-label={`Открыть проект ${project.name}`}>
                   <div className="project-card-head">
-                    <span className="code-tile" style={{ background: `var(--tone-${project.tone})` }}>{project.code}</span>
+                    <ProjectTile project={project} />
                     <ProjectStatusBadge status={project.status} />
                   </div>
                   <h3>{project.name}</h3>
@@ -66,6 +69,9 @@ export function ProjectsPage() {
                     <span>{progress}%</span>
                   </div>
                 </a>
+                <button className="icon-btn card-edit" onClick={() => setEditing(project)} aria-label={`Настроить проект ${project.name}`} title="Настройки проекта">
+                  <Settings size={16} />
+                </button>
                 <button className="icon-btn card-delete" onClick={() => setToDelete(project)} aria-label={`Удалить проект ${project.name}`}>
                   <Trash2 size={16} />
                 </button>
@@ -89,6 +95,8 @@ export function ProjectsPage() {
           }}
         />
       )}
+
+      {editing && <ProjectSettingsModal project={editing} onClose={() => setEditing(null)} />}
 
       {toDelete && (
         <ConfirmDialog

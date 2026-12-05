@@ -7,6 +7,9 @@ import type { MapLayout, MapNode, MapNodeData, NodeComment, NodeKind, Project, P
 import { alignProject } from './layout'
 import { X_STEP, Y_ROW, makeEdge, makeNode, makeNodeData } from './factories'
 
+/** Настройки проекта, которые меняет пользователь. cover: null — убрать фото. */
+export type ProjectPatch = Partial<Pick<Project, 'name' | 'code' | 'tone'>> & { cover?: string | null }
+
 export type Action =
   | { type: 'projects/replace'; projects: Project[] }
   | { type: 'map/align'; projectId: string; layout: MapLayout }
@@ -16,6 +19,7 @@ export type Action =
   | { type: 'project/add'; project: Project }
   | { type: 'project/delete'; projectId: string }
   | { type: 'project/status'; projectId: string; status: ProjectStatus }
+  | { type: 'project/update'; projectId: string; patch: ProjectPatch }
   | { type: 'nodes/change'; projectId: string; changes: NodeChangeset<MapNode> }
   | { type: 'edges/change'; projectId: string; changes: EdgeChangeset<Edge> }
   | { type: 'edge/add'; projectId: string; source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null }
@@ -95,8 +99,13 @@ function addNode(project: Project, kind: NodeKind, title: string, anchorId?: str
   const selected = anchorId ? project.nodes.find((node) => node.id === anchorId) : undefined
   // Опора — выделенный узел, а если ничего не выделено — последний узел цепочки.
   const anchor = selected ?? (main.length ? main.reduce((best, node) => (node.position.x > best.position.x ? node : best), main[0]) : undefined)
-  if (!anchor) return project
   const data = makeNodeData(title, kind, kind === 'checkpoint' ? { tone: 'orange' } : {})
+
+  // Пустая карта: первый узел становится началом схемы, без связей.
+  if (!anchor) {
+    if (SIDE_KINDS.includes(kind)) return project
+    return { ...project, nodes: [...project.nodes, makeNode(id, 0, Y_ROW, data)] }
+  }
 
   // Веха и комментарий — над опорой, пунктиром.
   if (SIDE_KINDS.includes(kind)) {
@@ -246,6 +255,16 @@ export function projectsReducer(state: Project[], action: Action): Project[] {
 
     case 'project/status':
       return withProject(state, action.projectId, (project) => ({ ...project, status: action.status }))
+
+    case 'project/update':
+      return withProject(state, action.projectId, (project) => {
+        const { cover, ...rest } = action.patch
+        const next: Project = { ...project, ...rest }
+        // cover: строка — новое фото, null — убрать фото, не указано — оставить как есть.
+        if (cover === null) delete next.cover
+        else if (cover !== undefined) next.cover = cover
+        return next
+      })
 
     case 'nodes/change':
       return withProject(state, action.projectId, (project) => ({
